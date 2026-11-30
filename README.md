@@ -44,7 +44,7 @@ quantilica infosiga check
 quantilica infosiga sync -o /data/infosiga
 
 # Converter acervo bruto para o Universal Hive Parquet Lake
-quantilica infosiga convert /data/infosiga /data/lake
+quantilica infosiga convert -i /data/infosiga --lake /data/lake
 ```
 
 ## Documentação dos dados
