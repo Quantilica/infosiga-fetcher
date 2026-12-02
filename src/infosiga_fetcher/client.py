@@ -7,7 +7,6 @@ from pathlib import Path
 
 from quantilica.core.http import HttpClient
 from quantilica.core.logging import get_logger
-from quantilica.core.manifests import DownloadManifest
 
 from .constants import (
     INFOSIGA_DADOS_ZIP_URL,
@@ -15,6 +14,9 @@ from .constants import (
 )
 
 logger = get_logger(__name__)
+
+SOURCE_ID = "infosiga"
+PRODUCER = "infosiga-fetcher"
 
 
 class InfosigaClient:
@@ -29,28 +31,24 @@ class InfosigaClient:
         self.client = client or HttpClient()
         self.logger = logger or get_logger(__name__)
 
-    def download_dados(
-        self,
-        dest: Path,
-        *,
-        manifest_path: Path | None = None,
-    ) -> DownloadManifest:
-        """Download dados_infosiga.zip with SHA-256 manifest."""
+    def download_dados(self, dest: Path, *, force: bool = False) -> Path:
+        """Download dados_infosiga.zip; the manifest sidecar goes next to ``dest``."""
         return self.client.download_with_manifest(
             INFOSIGA_DADOS_ZIP_URL,
             dest,
-            manifest_path=manifest_path,
+            source_id=SOURCE_ID,
+            dataset_id="dados",
+            producer=PRODUCER,
+            force=force,
         )
 
-    def download_dicionario(
-        self,
-        dest: Path,
-        *,
-        manifest_path: Path | None = None,
-    ) -> DownloadManifest:
-        """Download dicionário de dados with SHA-256 manifest."""
+    def download_dicionario(self, dest: Path, *, force: bool = False) -> Path:
+        """Download dicionário de dados; the manifest sidecar goes next to ``dest``."""
         return self.client.download_with_manifest(
             INFOSIGA_DICIONARIO_ZIP_URL,
             dest,
-            manifest_path=manifest_path,
+            source_id=SOURCE_ID,
+            dataset_id="dicionario",
+            producer=PRODUCER,
+            force=force,
         )
