@@ -56,10 +56,12 @@ _ANO_MIN, _ANO_MAX = 1900, 2100
 _GRUPOS_SEM_DADOS = frozenset({"dicionario"})
 
 
-def _c1_passthrough(exc: UnicodeDecodeError) -> tuple[str, int]:
+def _c1_passthrough(exc: UnicodeError) -> tuple[str, int]:
     """Bytes que o cp1252 deixa indefinidos (0x81, 0x8D, 0x8F, 0x90, 0x9D) viram o
     caractere de controle C1 de mesmo codigo (o mapeamento do latin-1): sem perda e
     sem U+FFFD. Qualquer outro erro continua sendo erro."""
+    if not isinstance(exc, UnicodeDecodeError):
+        raise exc
     if exc.encoding.lower().replace("-", "").replace("_", "") != "cp1252":
         raise exc
     return "".join(chr(b) for b in exc.object[exc.start : exc.end]), exc.end
@@ -252,15 +254,16 @@ class InfosigaLakeConverter:
                     continue
                 members: list[str | None] = [None]
             else:
-                members = list(names)
+                nomes = list(names)
+                members = list(nomes)  # `members` aceita None (CSV solto)
                 # Nenhum membro reconhecido (o Detran pode renomear os CSVs): sem
                 # este erro nada seria convertido e nada seria reportado. Vale para
                 # o ZIP inteiro, qualquer que seja o filtro de datasets.
-                if not any(_match_table_type(n) for n in members):
+                if not any(_match_table_type(n) for n in nomes):
                     res.errors.append(
                         f"INFOSIGA {raw_file.name}: nenhum membro do ZIP "
                         "reconhecido (o nome precisa conter sinistro, pessoa ou "
-                        f"veiculo); membros CSV: {', '.join(members) or '(nenhum)'}"
+                        f"veiculo); membros CSV: {', '.join(nomes) or '(nenhum)'}"
                     )
                     continue
                 # Sem filtro de datasets, cada tabela precisa ter ao menos um membro
@@ -271,12 +274,12 @@ class InfosigaLakeConverter:
                     faltam = [
                         ds
                         for ds in DATASETS
-                        if not any(_match_table_type(n) == ds for n in members)
+                        if not any(_match_table_type(n) == ds for n in nomes)
                     ]
                     if faltam:
                         res.errors.append(
                             f"INFOSIGA {raw_file.name}: nenhum membro do ZIP para "
-                            f"{', '.join(faltam)}; membros CSV: {', '.join(members)}"
+                            f"{', '.join(faltam)}; membros CSV: {', '.join(nomes)}"
                         )
 
             # Membros por dataset, na ordem do ZIP.
