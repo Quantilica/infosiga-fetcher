@@ -5,6 +5,18 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- `InfosigaClient.download_dados` e `download_dicionario` chamavam `HttpClient.download_with_manifest` com argumentos que ele não aceita (`manifest_path`) e sem os obrigatórios (`source_id`, `dataset_id`, `producer`), levantando `TypeError`; agora usam a assinatura atual e devolvem o `Path` do arquivo (o manifesto fica no sidecar).
+- Os aliases de grupo passam ao SDK como `alias -> [grupo]`, o formato que ele espera.
+
+### Alterado
+
+- Piso de `quantilica-core` sobe para 0.28.2 (dependência base e extra `docs`): o `select_current` passa a preservar o tipo `Path`, e o pyright bloqueante do CI depende disso.
+- O CI passa a rodar o pyright como verificação bloqueante.
+
 ## [0.4.0] - 2026-11-28
 
 ### Corrigido
