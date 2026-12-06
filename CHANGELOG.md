@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [0.5.0] - 2026-12-06
+
 ### Adicionado
 
 - O sidecar de cada arquivo passa a registrar `source_meta.modified_source = "coleta"`: o servidor do Infosiga não manda `Last-Modified` nem `ETag`, e assim a ausência de data deixa de parecer "não sabemos". Vale para o `sync` (exige um `quantilica-cli` com `FetcherApp.default_modified_source`; com um mais antigo o atributo é ignorado) e para os downloads diretos do cliente, que passam `modified_source="coleta"` e por isso pedem `quantilica-core>=0.29.0`.
@@ -18,7 +20,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
-- Piso de `quantilica-core` sobe para 0.28.2 (dependência base e extra `docs`): o `select_current` passa a preservar o tipo `Path`, e o pyright bloqueante do CI depende disso.
+- Piso de `quantilica-core` sobe para 0.29.0 (dependência base e extra `docs`; antes 0.28.2): o `select_current` passa a preservar o tipo `Path`, e o pyright bloqueante do CI depende disso.
 - O CI passa a rodar o pyright como verificação bloqueante.
 
 ## [0.4.0] - 2026-11-28
