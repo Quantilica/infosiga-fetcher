@@ -28,7 +28,15 @@ def path_builder(
     return DataRepository(output_dir).path_for_entry(entry, last_modified=last_modified)
 
 
-fetcher = FetcherApp(
+class InfosigaFetcherApp(FetcherApp):
+    """``FetcherApp`` do Infosiga."""
+
+    # O servidor não manda ``Last-Modified`` nem ``ETag``: o sidecar registra
+    # que a data de origem é a da coleta, e não uma data desconhecida.
+    default_modified_source = "coleta"
+
+
+fetcher = InfosigaFetcherApp(
     name="infosiga",
     help="Coletor e conversor Lake Hive de sinistros de trânsito de SP (INFOSIGA)",
     info=FetcherInfo(

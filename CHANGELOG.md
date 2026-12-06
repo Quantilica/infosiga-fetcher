@@ -7,6 +7,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Adicionado
+
+- O sidecar de cada arquivo passa a registrar `source_meta.modified_source = "coleta"`: o servidor do Infosiga não manda `Last-Modified` nem `ETag`, e assim a ausência de data deixa de parecer "não sabemos". Vale para o `sync` (exige um `quantilica-cli` com `FetcherApp.default_modified_source`; com um mais antigo o atributo é ignorado) e para os downloads diretos do cliente, que passam `modified_source="coleta"` e por isso pedem `quantilica-core>=0.29.0`.
+
 ### Corrigido
 
 - `InfosigaClient.download_dados` e `download_dicionario` chamavam `HttpClient.download_with_manifest` com argumentos que ele não aceita (`manifest_path`) e sem os obrigatórios (`source_id`, `dataset_id`, `producer`), levantando `TypeError`; agora usam a assinatura atual e devolvem o `Path` do arquivo (o manifesto fica no sidecar).

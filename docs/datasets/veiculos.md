@@ -114,10 +114,17 @@ import polars as pl
 v = pl.scan_parquet("lake/infosiga/veiculos/**/*.parquet", hive_partitioning=True)
 idade_frota = (
     v.filter((pl.col("ano") == 2024) & pl.col("ano_fab").is_not_null())
-    .with_columns((pl.col("ano_sinistro").cast(pl.Int64) - pl.col("ano_fab").cast(pl.Int64)).alias("idade_veiculo"))
+    .with_columns(
+        (
+            pl.col("ano_sinistro").cast(pl.Int64) - pl.col("ano_fab").cast(pl.Int64)
+        ).alias("idade_veiculo")
+    )
     .filter(pl.col("idade_veiculo") >= 0)
     .group_by("tipo_veiculo")
-    .agg(pl.len().alias("veiculos"), pl.col("idade_veiculo").median().alias("mediana_idade"))
+    .agg(
+        pl.len().alias("veiculos"),
+        pl.col("idade_veiculo").median().alias("mediana_idade"),
+    )
     .sort("veiculos", descending=True)
     .collect()
 )

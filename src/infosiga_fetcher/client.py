@@ -40,6 +40,7 @@ class InfosigaClient:
             dataset_id="dados",
             producer=PRODUCER,
             force=force,
+            modified_source="coleta",
         )
 
     def download_dicionario(self, dest: Path, *, force: bool = False) -> Path:
@@ -51,4 +52,5 @@ class InfosigaClient:
             dataset_id="dicionario",
             producer=PRODUCER,
             force=force,
+            modified_source="coleta",
         )
