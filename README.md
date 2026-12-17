@@ -74,7 +74,7 @@ Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.colu
 - Uma coluna do CSV que o contrato não declara **faz a conversão do arquivo falhar**, com o nome da coluna na mensagem: declare-a no contrato (e suba `contract_version`) antes de reconverter.
 - Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
 - Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
-- Colunas que seguem como texto por não terem tipo adequado: `hora_sinistro` (`HH:MM`) e `numero_logradouro` (texto livre, muitas vezes com ponto decimal como `100.0`), além de códigos e nomes.
+- A hora do dia do sinistro, `hora_sinistro` (`HH:MM` na fonte), é do tipo `time` (`time64[us]` no Parquet), com precisão de minuto. Seguem como texto `numero_logradouro` (texto livre, muitas vezes com ponto decimal como `100.0`), além de códigos e nomes.
 
 A conversão é idempotente: um bruto cujo `sha256` já está no lake é pulado, e a mensagem de erro de conversão traz a coluna que falhou. CSVs sem as colunas esperadas (por exemplo, uma página HTML de erro salva como CSV) são recusados e listados no relatório final, e o comando sai com código 1.
 

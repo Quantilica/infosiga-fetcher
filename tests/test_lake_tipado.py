@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time
 from importlib import resources
 from pathlib import Path
 
@@ -305,7 +305,7 @@ CASES = (
             "ano_sinistro": "int32",
             "mes_sinistro": "int32",
             "dia_sinistro": "int32",
-            "hora_sinistro": "string",
+            "hora_sinistro": "time64[us]",
             "data_competencia": DATE,
             "dia_da_semana": "string",
             "turno": "string",
@@ -357,7 +357,7 @@ CASES = (
             "ano_sinistro": 2025,
             "mes_sinistro": 5,
             "dia_sinistro": 15,
-            "hora_sinistro": "14:30",
+            "hora_sinistro": time(14, 30),
             "data_competencia": date(2025, 5, 1),
             "numero_logradouro": "100.0",
             "latitude": -23.5615,
@@ -642,6 +642,8 @@ def test_sinistros_sentinels_flags_negative_float_and_text_preserved(
     assert first["codigo_sinistro"] == "0001234"  # zeros à esquerda preservados
     assert first["numero_logradouro"] == "100.0"  # texto da fonte, não número
     assert first["latitude"] == -23.5615
+    assert first["hora_sinistro"] == time(14, 30)  # HH:MM vira hora do dia
+    assert second["hora_sinistro"] is None  # vazio vira nulo
     assert first["possui_atropelamento_pedestre"] is True
     assert first["possui_atropelamento_vitima_fora_veiculo"] is False
     assert first["possui_colisao_traseira"] is None  # vazio vira nulo
@@ -738,6 +740,18 @@ def test_unknown_flag_value_is_a_cast_failure(tmp_path: Path) -> None:
     assert result.converted == 0
     assert len(result.errors) == 1
     assert "possui_atropelamento_pedestre" in result.errors[0]
+
+
+def test_invalid_hour_is_a_cast_failure(tmp_path: Path) -> None:
+    case = CASES[0]
+    rows = [{**case.rows[0], "hora_sinistro": "24:00"}, *case.rows[1:]]
+    csv = _csv(case.header, rows)
+
+    result, _ = _convert(tmp_path, case, csv=csv)
+
+    assert result.converted == 0
+    assert len(result.errors) == 1
+    assert "hora_sinistro" in result.errors[0]
 
 
 # --- the source grows a column --------------------------------------------------------

@@ -95,7 +95,7 @@ Tabela derivada do contrato de colunas do fetcher: a coluna "Na fonte" mostra o 
 | `ano_sinistro` | `ano_sinistro` | inteiro | Ano do sinistro, como a fonte publica (quatro dígitos). | ano | — |
 | `mes_sinistro` | `mes_sinistro` | inteiro | Mês do sinistro (1 a 12). | mês | — |
 | `dia_sinistro` | `dia_sinistro` | inteiro | Dia do sinistro (1 a 31). | dia | — |
-| `hora_sinistro` | `hora_sinistro` | texto | Hora do sinistro no formato HH:MM (horário local); nula em parte dos registros. | — | — |
+| `hora_sinistro` | `hora_sinistro` | hora | Hora do dia do sinistro, com precisão de minuto (horário local); nula em parte dos registros. | — | — |
 | `data_competencia` | `ano_mes_sinistro` | data | Mês de referência do sinistro (primeiro dia do mês), a partir do agrupamento ano/mês AAAA/MM da fonte. | — | — |
 | `dia_da_semana` | `dia_da_semana` | texto | Dia da semana do sinistro (por exemplo, Domingo ou Segunda-feira). | — | — |
 | `turno` | `turno` | texto | Turno do dia do sinistro: MADRUGADA, MANHA, TARDE, NOITE ou NAO DISPONIVEL. | — | — |
@@ -147,7 +147,7 @@ Tabela derivada do contrato de colunas do fetcher: a coluna "Na fonte" mostra o 
 - Tipos: `data_sinistro` e `data_competencia` são `date` (o contrato lê `dd/mm/aaaa` e `aaaa/mm` e grava o primeiro dia do mês); `ano_sinistro`, `mes_sinistro`, `dia_sinistro` e as colunas `quantidade_*` são `int32`; `latitude` e `longitude` são `float64` (vírgula decimal); os indicadores `S`/`N` (`possui_*`) são `bool`; códigos, nomes e textos são `string`, com zeros à esquerda preservados.
 - Chave: `codigo_sinistro`; é a chave estrangeira nas tabelas `pessoas` e `veiculos`. `codigo_municipio_ibge` é o código IBGE do município (sete dígitos, `string`).
 - Nulos: o texto vazio vira nulo em toda coluna; os códigos `NAO DISPONIVEL` continuam preenchidos. Um valor que não converte para o tipo declarado derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem entra no rodapé do Parquet (`quantilica.cast_nulls`).
-- Codificação cp1252; os poucos bytes que o cp1252 deixa indefinidos viram o caractere de controle de mesmo código, sem perda e sem U+FFFD. `hora_sinistro` (`HH:MM`) e `numero_logradouro` (texto livre, muitas vezes `100.0`) continuam `string`.
+- Codificação cp1252; os poucos bytes que o cp1252 deixa indefinidos viram o caractere de controle de mesmo código, sem perda e sem U+FFFD. `hora_sinistro` (`HH:MM`) é `time` (`time64[us]`, precisão de minuto) e `numero_logradouro` (texto livre, muitas vezes `100.0`) continua `string`.
 - `ano` é o ano do sinistro, lido de `data_sinistro` (ou, se faltar, de `ano_sinistro`), por linha; nunca de `ano_fabricacao`. Linha sem ano válido (fora de 1900 a 2100) vai para a partição de quarentena `ano=__HIVE_DEFAULT_PARTITION__`; na conversão conferida nenhuma linha foi para lá.
 - Como os arquivos de origem são divididos por faixa de anos e `ano` vem da data, a partição `ano=2014` traz as linhas de 21 a 31/12/2014 do primeiro arquivo.
 

@@ -45,7 +45,7 @@
     {
       "nome": "hora_sinistro",
       "tipos": [
-        "string"
+        "time64[us]"
       ]
     },
     {

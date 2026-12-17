@@ -55,8 +55,9 @@ descricao = "Dia do sinistro (1 a 31)."
 [[coluna]]
 nome = "hora_sinistro"
 nome_na_fonte = ["hora_sinistro"]
-tipo = "string"
-descricao = "Hora do sinistro no formato HH:MM (horário local); nula em parte dos registros."
+tipo = "time"
+formato = "hm"
+descricao = "Hora do dia do sinistro, com precisão de minuto (horário local); nula em parte dos registros."
 
 [[coluna]]
 nome = "data_competencia"
