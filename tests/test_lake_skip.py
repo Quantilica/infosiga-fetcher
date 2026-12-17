@@ -190,7 +190,7 @@ def test_bruto_novo_converte_e_o_antigo_segue_em_dia(
         ],
         how="diagonal",
     )
-    assert "3" in rows["id_sinistro"].to_list()
+    assert "3" in rows["codigo_sinistro"].to_list()
 
     # Terceira rodada: nada mudou, nada é lido.
     leituras.clear()
@@ -279,11 +279,11 @@ def test_saidas_declaradas_sao_a_uniao_dos_membros_do_zip(tmp_path: Path) -> Non
         _descritor("veiculos"),
     )
     zpath = raw / "dados" / "dados_infosiga@20261101.zip"
-    saidas = writer.origin_outputs(zpath)
+    saidas = writer.origin_outputs(zpath, contract_version=2)
     assert saidas is not None
     assert len(saidas) == 2  # um ano por membro: 2015 e 2022
     assert {s.split("/")[0] for s in saidas} == {"ano=2015", "ano=2022"}
-    assert writer.origin_complete(zpath)
+    assert writer.origin_complete(zpath, contract_version=2)
 
 
 def _descritor(dataset: str):  # noqa: ANN202

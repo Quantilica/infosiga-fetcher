@@ -1,0 +1,95 @@
+# Contrato de colunas do dataset infosiga/veiculos.
+# Lido por infosiga_fetcher.lake.contrato(); descreve os CSVs do Infosiga.SP
+# (ponto e vírgula, datas DD/MM/AAAA, mês AAAA/MM) e o Parquet tipado que o
+# conversor grava.
+
+[dataset]
+id = "veiculos"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_sinistro"
+nome_na_fonte = ["id_sinistro"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do sinistro (chave estrangeira para sinistros); pode haver mais de um veículo por sinistro."
+
+[[coluna]]
+nome = "codigo_veiculo"
+nome_na_fonte = ["id_veiculo"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do veículo envolvido no sinistro, sequencial gerado pela fonte."
+
+[[coluna]]
+nome = "marca_modelo"
+nome_na_fonte = ["marca_modelo"]
+tipo = "string"
+descricao = "Marca e modelo do veículo envolvido, texto livre da fonte; pode ser nulo."
+
+[[coluna]]
+nome = "ano_fabricacao"
+nome_na_fonte = ["ano_fab"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "ano"
+descricao = "Ano de fabricação do veículo; pode ser nulo (a fonte traz valores a partir de 1917, embora o dicionário indique 1956 como piso)."
+
+[[coluna]]
+nome = "ano_modelo"
+nome_na_fonte = ["ano_modelo"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "ano"
+descricao = "Ano do modelo do veículo; pode ser nulo."
+
+[[coluna]]
+nome = "cor_veiculo"
+nome_na_fonte = ["cor_veiculo"]
+tipo = "string"
+descricao = "Cor do veículo envolvido, texto livre da fonte; pode ser nula."
+
+[[coluna]]
+nome = "tipo_veiculo"
+nome_na_fonte = ["tipo_veiculo"]
+tipo = "string"
+descricao = "Tipo de veículo envolvido: AUTOMOVEL, BICICLETA, CAMINHAO, MOTOCICLETA, ONIBUS, OUTROS ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "data_sinistro"
+nome_na_fonte = ["data_sinistro"]
+tipo = "date"
+formato = "dmy"
+descricao = "Data em que ocorreu o sinistro."
+
+[[coluna]]
+nome = "ano_sinistro"
+nome_na_fonte = ["ano_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "ano"
+descricao = "Ano do sinistro, como a fonte publica (quatro dígitos)."
+
+[[coluna]]
+nome = "mes_sinistro"
+nome_na_fonte = ["mes_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "mês"
+descricao = "Mês do sinistro (1 a 12)."
+
+[[coluna]]
+nome = "dia_sinistro"
+nome_na_fonte = ["dia_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "dia"
+descricao = "Dia do sinistro (1 a 31)."
+
+[[coluna]]
+nome = "data_competencia"
+nome_na_fonte = ["ano_mes_sinistro"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Mês de referência do sinistro (primeiro dia do mês), a partir do agrupamento ano/mês AAAA/MM da fonte."

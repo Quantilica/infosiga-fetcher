@@ -11,12 +11,16 @@ import unicodedata
 import zipfile
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from functools import cache
+from importlib import resources
 from pathlib import Path
 
 try:
     import polars as pl
     from quantilica.analytics.lake import ConvertResult, LakeWriter, output_id
+    from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
+        SCHEMA_VERSION,
         DatasetDescriptor,
         Planned,
         composite_file_key,
@@ -30,8 +34,64 @@ except ImportError as exc:
         "--index https://index.quantilica.com/simple/"
     ) from exc
 
+from infosiga_fetcher import __version__
+
 SOURCE_ID = "infosiga"
 DATASETS = ["sinistros", "pessoas", "veiculos"]
+
+CONTRACTS_PACKAGE = "infosiga_fetcher"
+CONTRACTS_DIR = "contratos"
+CONTRACT_SUFFIX = ".columns.toml"
+
+
+@cache
+def contrato(dataset_id: str) -> DataContract:
+    """Contrato de colunas empacotado do dataset (cacheado).
+
+    O contrato fica em ``contratos/<dataset_id>.columns.toml`` dentro do pacote,
+    lido por :mod:`importlib.resources`, e vale também num wheel.
+    """
+    resource = (
+        resources.files(CONTRACTS_PACKAGE)
+        / CONTRACTS_DIR
+        / f"{dataset_id}{CONTRACT_SUFFIX}"
+    )
+    if not resource.is_file():
+        raise FileNotFoundError(
+            f"sem contrato de colunas empacotado para {dataset_id!r}"
+        )
+    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
+
+
+@cache
+def _contrato_com_periodo(table_type: str) -> DataContract:
+    """Contrato do dataset acrescido de ``periodo_arquivo``.
+
+    ``pessoas`` e ``veiculos`` de versões antigas, sem coluna de data do sinistro,
+    ganham ``periodo_arquivo`` com a faixa de anos do nome do arquivo. A coluna
+    não existe nos arquivos atuais e por isso não entra no contrato canônico.
+    """
+    base = contrato(table_type)
+    return DataContract.from_toml(
+        base.to_toml()
+        + "\n[[coluna]]\n"
+        + 'nome = "periodo_arquivo"\n'
+        + 'nome_na_fonte = ["periodo_arquivo"]\n'
+        + 'tipo = "string"\n'
+        + 'descricao = "Faixa de anos do nome do arquivo bruto, para tabelas '
+        + 'sem data do sinistro."\n'
+    )
+
+
+def _one_line(exc: BaseException, limit: int = 600) -> str:
+    """Mensagem de erro numa linha só, preservando a coluna que falhou.
+
+    A mensagem de cast do motor lista as colunas nas linhas seguintes à primeira;
+    ficar só com a primeira esconderia qual coluna quebrou.
+    """
+    parts = [line.strip() for line in str(exc).splitlines() if line.strip()]
+    text = " ".join(parts) if parts else repr(exc)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def _norm_col(col_name: str) -> str:
@@ -205,6 +265,7 @@ class InfosigaLakeConverter:
                 alias=ds,
                 partition_keys=["ano"],
                 partition_types=partition_types_for(["ano"]),
+                schema_version=SCHEMA_VERSION,
             )
             writers[ds] = LakeWriter(
                 lake_path / self.source_id / ds, descriptor, force=force
@@ -237,8 +298,11 @@ class InfosigaLakeConverter:
             # Um build interrompido deixa saidas faltando e o bruto e reaberto.
             pendentes: dict[str, LakeWriter] = {}
             for ds, w in candidatos.items():
-                if not force and w.origin_complete(raw_file):
-                    res.skipped += len(w.origin_outputs(raw_file) or ())
+                cv = contrato(ds).version
+                if not force and w.origin_complete(raw_file, contract_version=cv):
+                    res.skipped += len(
+                        w.origin_outputs(raw_file, contract_version=cv) or ()
+                    )
                     continue
                 pendentes[ds] = w
             if not pendentes:
@@ -328,7 +392,8 @@ class InfosigaLakeConverter:
                 except Exception as exc:
                     falhou = True
                     res.errors.append(
-                        f"Erro ao converter INFOSIGA {label} em {raw_file.name}: {exc}"
+                        f"Erro ao converter INFOSIGA {label} em {raw_file.name}: "
+                        f"{_one_line(exc)}"
                     )
                     continue
                 planejados.append(name)
@@ -352,11 +417,20 @@ class InfosigaLakeConverter:
                     if len(membros) == 1:
                         declaradas = [output_id({"ano": y}, key) for y in anos]
                     self._escrever_anos(
-                        writer, raw_file, key, lf, anos, label, declaradas, res
+                        writer,
+                        raw_file,
+                        key,
+                        lf,
+                        anos,
+                        label,
+                        declaradas,
+                        res,
+                        table_type,
                     )
             except Exception as exc:
                 res.errors.append(
-                    f"Erro ao converter INFOSIGA {label} em {raw_file.name}: {exc}"
+                    f"Erro ao converter INFOSIGA {label} em {raw_file.name}: "
+                    f"{_one_line(exc)}"
                 )
 
     @staticmethod
@@ -369,8 +443,15 @@ class InfosigaLakeConverter:
         label: str,
         declaradas: list[str] | None,
         res: ConvertResult,
+        table_type: str,
     ) -> None:
         """Escreve um membro, uma particao ``ano`` por vez (streaming, lazy)."""
+        colunas = lf.collect_schema().names()
+        contract = (
+            _contrato_com_periodo(table_type)
+            if "periodo_arquivo" in colunas
+            else contrato(table_type)
+        )
         for year in anos:
             part = lf.filter(
                 pl.col("ano").is_null() if year is None else pl.col("ano") == year
@@ -384,10 +465,12 @@ class InfosigaLakeConverter:
                     n,
                 )
             written = writer.write_polars(
-                part,
+                part.drop("ano"),
                 src=raw_file,
                 partitions={"ano": year},
                 file_key_name=key,
+                contract=contract,
+                converter=f"infosiga-fetcher {__version__}",
                 origin_outputs=declaradas,
             )
             if written.status == "skipped":

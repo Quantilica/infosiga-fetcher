@@ -1,0 +1,377 @@
+# Contrato de colunas do dataset infosiga/sinistros.
+# Lido por infosiga_fetcher.lake.contrato(); descreve os CSVs do Infosiga.SP
+# (ponto e vírgula, datas DD/MM/AAAA, mês AAAA/MM e coordenadas com vírgula
+# decimal) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "sinistros"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_sinistro"
+nome_na_fonte = ["id_sinistro"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador único do sinistro (chave primária e chave estrangeira nas tabelas de pessoas e veículos)."
+
+[[coluna]]
+nome = "tipo_registro"
+nome_na_fonte = ["tipo_registro"]
+tipo = "string"
+descricao = "Natureza do registro: SINISTRO FATAL, SINISTRO NAO FATAL ou NOTIFICACAO."
+
+[[coluna]]
+nome = "data_sinistro"
+nome_na_fonte = ["data_sinistro"]
+tipo = "date"
+formato = "dmy"
+descricao = "Data em que ocorreu o sinistro."
+
+[[coluna]]
+nome = "ano_sinistro"
+nome_na_fonte = ["ano_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "ano"
+descricao = "Ano do sinistro, como a fonte publica (quatro dígitos)."
+
+[[coluna]]
+nome = "mes_sinistro"
+nome_na_fonte = ["mes_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "mês"
+descricao = "Mês do sinistro (1 a 12)."
+
+[[coluna]]
+nome = "dia_sinistro"
+nome_na_fonte = ["dia_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "dia"
+descricao = "Dia do sinistro (1 a 31)."
+
+[[coluna]]
+nome = "hora_sinistro"
+nome_na_fonte = ["hora_sinistro"]
+tipo = "string"
+descricao = "Hora do sinistro no formato HH:MM (horário local); nula em parte dos registros."
+
+[[coluna]]
+nome = "data_competencia"
+nome_na_fonte = ["ano_mes_sinistro"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Mês de referência do sinistro (primeiro dia do mês), a partir do agrupamento ano/mês AAAA/MM da fonte."
+
+[[coluna]]
+nome = "dia_da_semana"
+nome_na_fonte = ["dia_da_semana"]
+tipo = "string"
+descricao = "Dia da semana do sinistro (por exemplo, Domingo ou Segunda-feira)."
+
+[[coluna]]
+nome = "turno"
+nome_na_fonte = ["turno"]
+tipo = "string"
+descricao = "Turno do dia do sinistro: MADRUGADA, MANHA, TARDE, NOITE ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "logradouro"
+nome_na_fonte = ["logradouro"]
+tipo = "string"
+descricao = "Logradouro onde ocorreu o sinistro, texto livre da fonte; pode ser nulo."
+
+[[coluna]]
+nome = "numero_logradouro"
+nome_na_fonte = ["numero_logradouro"]
+tipo = "string"
+descricao = "Número do logradouro onde ocorreu o sinistro, como a fonte publica (texto livre, muitas vezes com ponto decimal, como 100.0); pode ser nulo."
+
+[[coluna]]
+nome = "tipo_via"
+nome_na_fonte = ["tipo_via"]
+tipo = "string"
+descricao = "Tipo da via onde ocorreu o sinistro: ESTRADAS E RODOVIAS, VIAS URBANAS ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "tipo_local"
+nome_na_fonte = ["tipo_local"]
+tipo = "string"
+descricao = "Tipo de local onde ocorreu o sinistro: PUBLICO, PRIVADO ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "latitude"
+nome_na_fonte = ["latitude"]
+tipo = "float64"
+separador_decimal = ","
+unidade = "graus decimais"
+descricao = "Latitude do local do sinistro em WGS 84 (graus decimais); pode ser nula."
+
+[[coluna]]
+nome = "longitude"
+nome_na_fonte = ["longitude"]
+tipo = "float64"
+separador_decimal = ","
+unidade = "graus decimais"
+descricao = "Longitude do local do sinistro em WGS 84 (graus decimais); pode ser nula."
+
+[[coluna]]
+nome = "codigo_municipio_ibge"
+nome_na_fonte = ["cod_ibge"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do município no IBGE (sete dígitos, preservados como texto)."
+
+[[coluna]]
+nome = "nome_municipio"
+nome_na_fonte = ["municipio"]
+tipo = "string"
+descricao = "Nome do município onde ocorreu o sinistro, em maiúsculas e sem acento, como a fonte publica."
+
+[[coluna]]
+nome = "regiao_administrativa"
+nome_na_fonte = ["regiao_administrativa"]
+tipo = "string"
+descricao = "Região administrativa onde ocorreu o sinistro, conforme a divisão territorial estadual."
+
+[[coluna]]
+nome = "administracao"
+nome_na_fonte = ["administracao"]
+tipo = "string"
+descricao = "Órgão responsável pela administração da via (PREFEITURA, CONCESSIONÁRIA, DER, ARTESP, DNIT ou NAO DISPONIVEL); pode ser nulo."
+
+[[coluna]]
+nome = "conservacao"
+nome_na_fonte = ["conservacao"]
+tipo = "string"
+descricao = "Órgão responsável pela conservação da via, na mesma regra de administracao; pode ser nulo."
+
+[[coluna]]
+nome = "circunscricao"
+nome_na_fonte = ["circunscricao"]
+tipo = "string"
+descricao = "Órgão que possui a circunscrição da via: MUNICIPAL, ESTADUAL, FEDERAL ou NAO DISPONIVEL; pode ser nulo."
+
+[[coluna]]
+nome = "tipo_sinistro_primario"
+nome_na_fonte = ["tp_sinistro_primario"]
+tipo = "string"
+descricao = "Classificação principal do tipo de sinistro: ATROPELAMENTO, COLISAO, CHOQUE, OUTROS ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "quantidade_pedestres"
+nome_na_fonte = ["qtd_pedestre"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "pessoas"
+descricao = "Quantidade de pedestres envolvidos no sinistro; nula quando não há pedestre na ocorrência."
+
+[[coluna]]
+nome = "quantidade_bicicletas"
+nome_na_fonte = ["qtd_bicicleta"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de bicicletas envolvidas no sinistro; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_motocicletas"
+nome_na_fonte = ["qtd_motocicleta"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de motocicletas envolvidas no sinistro; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_automoveis"
+nome_na_fonte = ["qtd_automovel"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de automóveis envolvidos no sinistro; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_onibus"
+nome_na_fonte = ["qtd_onibus"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de ônibus envolvidos no sinistro; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_caminhoes"
+nome_na_fonte = ["qtd_caminhao"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de caminhões envolvidos no sinistro; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_veiculos_outros"
+nome_na_fonte = ["qtd_veic_outros"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de veículos de outros tipos não especificados envolvidos no sinistro; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_veiculos_nao_disponivel"
+nome_na_fonte = ["qtd_veic_nao_disponivel"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "veículos"
+descricao = "Quantidade de veículos não classificados ou com tipo não informado; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_pessoas_gravidade_fatal"
+nome_na_fonte = ["qtd_gravidade_fatal"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "pessoas"
+descricao = "Pessoas envolvidas com lesão fatal (morte no local ou até 30 dias após a ocorrência); nula quando não há."
+
+[[coluna]]
+nome = "quantidade_pessoas_gravidade_grave"
+nome_na_fonte = ["qtd_gravidade_grave"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "pessoas"
+descricao = "Pessoas envolvidas com lesão classificada como grave; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_pessoas_gravidade_leve"
+nome_na_fonte = ["qtd_gravidade_leve"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "pessoas"
+descricao = "Pessoas envolvidas com lesão classificada como leve; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_pessoas_gravidade_ileso"
+nome_na_fonte = ["qtd_gravidade_ileso"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "pessoas"
+descricao = "Pessoas envolvidas ilesas; nula quando não há."
+
+[[coluna]]
+nome = "quantidade_pessoas_gravidade_nao_disponivel"
+nome_na_fonte = ["qtd_gravidade_nao_disponivel"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "pessoas"
+descricao = "Pessoas envolvidas com tipo de lesão não informado; nula quando não há."
+
+[[coluna]]
+nome = "possui_atropelamento_pedestre"
+nome_na_fonte = ["tp_sinistro_atrop_pedestre"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve atropelamento de pedestre (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_atropelamento_vitima_fora_veiculo"
+nome_na_fonte = ["tp_sinistro_atrop_vitima_fora_veic"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve atropelamento de vítima fora do veículo (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_colisao_frontal"
+nome_na_fonte = ["tp_sinistro_colisao_frontal"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve colisão frontal (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_colisao_traseira"
+nome_na_fonte = ["tp_sinistro_colisao_traseira"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve colisão traseira (S na fonte); sem valores preenchidos nos arquivos conferidos."
+
+[[coluna]]
+nome = "possui_colisao_lateral"
+nome_na_fonte = ["tp_sinistro_colisao_lateral"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve colisão lateral (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_colisao_transversal"
+nome_na_fonte = ["tp_sinistro_colisao_transversal"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve colisão transversal (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_colisao_outros"
+nome_na_fonte = ["tp_sinistro_colisao_outros"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve outro tipo de colisão (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_choque"
+nome_na_fonte = ["tp_sinistro_choque"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve choque (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_atropelamento_animal"
+nome_na_fonte = ["tp_sinistro_atrop_animal"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve atropelamento de animal (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_capotamento"
+nome_na_fonte = ["tp_sinistro_capotamento"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve capotamento (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_engavetamento"
+nome_na_fonte = ["tp_sinistro_engavetamento"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve engavetamento (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_tombamento"
+nome_na_fonte = ["tp_sinistro_tombamento"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro envolve tombamento (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_outro_tipo_sinistro"
+nome_na_fonte = ["tp_sinistro_outros"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando o sinistro é de outro tipo não listado (S na fonte); nulo quando o tipo não se aplica."
+
+[[coluna]]
+nome = "possui_tipo_sinistro_nao_disponivel"
+nome_na_fonte = ["tp_sinistro_nao_disponivel"]
+tipo = "bool"
+verdadeiro = ["S"]
+falso = ["N"]
+descricao = "Verdadeiro quando a classificação do tipo de sinistro não está disponível (S na fonte); nulo quando o tipo não se aplica."

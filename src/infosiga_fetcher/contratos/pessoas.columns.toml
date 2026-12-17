@@ -1,0 +1,219 @@
+# Contrato de colunas do dataset infosiga/pessoas.
+# Lido por infosiga_fetcher.lake.contrato(); descreve os CSVs do Infosiga.SP
+# (ponto e vírgula, datas DD/MM/AAAA, mês AAAA/MM) e o Parquet tipado que o
+# conversor grava.
+
+[dataset]
+id = "pessoas"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_sinistro"
+nome_na_fonte = ["id_sinistro"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do sinistro (chave estrangeira para sinistros); pode haver mais de uma pessoa por sinistro."
+
+[[coluna]]
+nome = "codigo_pessoa"
+nome_na_fonte = ["id_pessoa"]
+tipo = "string"
+descricao = "Identificador da pessoa no sinistro, sequencial gerado para cada pessoa envolvida."
+
+[[coluna]]
+nome = "codigo_veiculo"
+nome_na_fonte = ["id_veiculo"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador do veículo envolvido no sinistro (chave estrangeira para veiculos no mesmo sinistro); pode ser nulo."
+
+[[coluna]]
+nome = "codigo_municipio_ibge"
+nome_na_fonte = ["cod_ibge"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do município no IBGE (sete dígitos, preservados como texto)."
+
+[[coluna]]
+nome = "nome_municipio"
+nome_na_fonte = ["municipio"]
+tipo = "string"
+descricao = "Nome do município onde ocorreu o sinistro, em maiúsculas e sem acento, como a fonte publica."
+
+[[coluna]]
+nome = "regiao_administrativa"
+nome_na_fonte = ["regiao_administrativa"]
+tipo = "string"
+descricao = "Região administrativa onde ocorreu o sinistro, conforme a divisão territorial estadual."
+
+[[coluna]]
+nome = "tipo_via"
+nome_na_fonte = ["tipo_via"]
+tipo = "string"
+descricao = "Tipo da via onde ocorreu o sinistro: ESTRADAS E RODOVIAS, VIAS URBANAS ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "tipo_veiculo_vitima"
+nome_na_fonte = ["tipo_veiculo_vitima"]
+tipo = "string"
+descricao = "Veículo de locomoção da vítima: AUTOMOVEL, BICICLETA, CAMINHAO, MOTOCICLETA, ONIBUS, OUTROS ou NAO DISPONIVEL; pode ser nulo."
+
+[[coluna]]
+nome = "tipo_de_vitima"
+nome_na_fonte = ["tipo_de_vitima"]
+tipo = "string"
+descricao = "Posição da vítima no sinistro: CONDUTOR, PASSAGEIRO, PEDESTRE ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "modo_transporte_vitima"
+nome_na_fonte = ["modo_transporte_vitima"]
+tipo = "string"
+descricao = "Modo de transporte da vítima, agrupando PEDESTRE aos modos de tipo_veiculo_vitima; pode ser nulo."
+
+[[coluna]]
+nome = "sexo"
+nome_na_fonte = ["sexo"]
+tipo = "string"
+descricao = "Sexo da vítima: FEMININO, MASCULINO ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "idade"
+nome_na_fonte = ["idade"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "anos"
+descricao = "Idade da vítima na data do sinistro, em anos; pode ser nula."
+
+[[coluna]]
+nome = "gravidade_lesao"
+nome_na_fonte = ["gravidade_lesao"]
+tipo = "string"
+descricao = "Gravidade da lesão classificada pelo agente que registrou a ocorrência: FATAL, GRAVE, LEVE, ILESO ou NAO DISPONIVEL."
+
+[[coluna]]
+nome = "faixa_etaria_demografica"
+nome_na_fonte = ["faixa_etaria_demografica"]
+tipo = "string"
+descricao = "Classificação etária da vítima para análise populacional, nas classes do IBGE (por exemplo, 20 a 24 ou 90 e +)."
+
+[[coluna]]
+nome = "faixa_etaria_legal"
+nome_na_fonte = ["faixa_etaria_legal"]
+tipo = "string"
+descricao = "Classificação etária pela legislação (0-17 para menores, acima de 60 anos para idosos, com faixas intermediárias)."
+
+[[coluna]]
+nome = "profissao"
+nome_na_fonte = ["profissao"]
+tipo = "string"
+descricao = "Profissão da vítima, texto livre da fonte; pode ser nula."
+
+[[coluna]]
+nome = "grau_de_instrucao"
+nome_na_fonte = ["grau_de_instrucao"]
+tipo = "string"
+descricao = "Grau de instrução da vítima: BÁSICO, MÉDIO ou SUPERIOR; pode ser nulo."
+
+[[coluna]]
+nome = "nacionalidade"
+nome_na_fonte = ["nacionalidade"]
+tipo = "string"
+sentinelas = ["                    "]
+descricao = "Nacionalidade da vítima, texto livre da fonte com espaços de preenchimento à direita; campo em branco ou só com espaços vira nulo."
+
+[[coluna]]
+nome = "data_sinistro"
+nome_na_fonte = ["data_sinistro"]
+tipo = "date"
+formato = "dmy"
+descricao = "Data em que ocorreu o sinistro."
+
+[[coluna]]
+nome = "ano_sinistro"
+nome_na_fonte = ["ano_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "ano"
+descricao = "Ano do sinistro, como a fonte publica (quatro dígitos)."
+
+[[coluna]]
+nome = "mes_sinistro"
+nome_na_fonte = ["mes_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "mês"
+descricao = "Mês do sinistro (1 a 12)."
+
+[[coluna]]
+nome = "dia_sinistro"
+nome_na_fonte = ["dia_sinistro"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "dia"
+descricao = "Dia do sinistro (1 a 31)."
+
+[[coluna]]
+nome = "data_competencia"
+nome_na_fonte = ["ano_mes_sinistro"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Mês de referência do sinistro (primeiro dia do mês), a partir do agrupamento ano/mês AAAA/MM da fonte."
+
+[[coluna]]
+nome = "data_obito"
+nome_na_fonte = ["data_obito"]
+tipo = "date"
+formato = "dmy"
+descricao = "Data do óbito, se aplicável; nula quando não há óbito registrado."
+
+[[coluna]]
+nome = "ano_obito"
+nome_na_fonte = ["ano_obito"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "ano"
+descricao = "Ano do óbito, se aplicável; nulo quando não há óbito registrado."
+
+[[coluna]]
+nome = "mes_obito"
+nome_na_fonte = ["mes_obito"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "mês"
+descricao = "Mês do óbito, se aplicável (1 a 12); nulo quando não há óbito registrado."
+
+[[coluna]]
+nome = "dia_obito"
+nome_na_fonte = ["dia_obito"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "dia"
+descricao = "Dia do óbito, se aplicável (1 a 31); nulo quando não há óbito registrado."
+
+[[coluna]]
+nome = "data_competencia_obito"
+nome_na_fonte = ["ano_mes_obito"]
+tipo = "date"
+formato = "aaaamm"
+descricao = "Mês de referência do óbito (primeiro dia do mês), a partir do agrupamento ano/mês AAAA/MM da fonte; nulo quando não há óbito registrado."
+
+[[coluna]]
+nome = "local_obito"
+nome_na_fonte = ["local_obito"]
+tipo = "string"
+descricao = "Tipo de local onde ocorreu o óbito: VIA, ESTABELECIMENTO DE SAUDE, OUTROS ou NAO DISPONIVEL; nulo quando não há óbito."
+
+[[coluna]]
+nome = "local_via"
+nome_na_fonte = ["local_via"]
+tipo = "string"
+descricao = "Tipo de jurisdição (local público ou privado) onde ocorreu o óbito: PUBLICO, PRIVADO ou NAO DISPONIVEL; nulo quando não há óbito."
+
+[[coluna]]
+nome = "tempo_sinistro_obito"
+nome_na_fonte = ["tempo_sinistro_obito"]
+tipo = "int32"
+separador_decimal = "."
+unidade = "dias"
+descricao = "Tempo em dias entre o sinistro e o óbito; nulo quando não há óbito registrado."

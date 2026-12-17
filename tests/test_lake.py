@@ -76,10 +76,10 @@ def test_convert_infosiga_multi_year_zip(tmp_path: Path) -> None:
     assert (ds_sinistros / "ano=2023").is_dir()
 
     df_2022 = pl.read_parquet(list((ds_sinistros / "ano=2022").glob("*.parquet"))[0])
-    assert df_2022["id_sinistro"][0] == "1001"
+    assert df_2022["codigo_sinistro"][0] == "1001"
 
     df_2023 = pl.read_parquet(list((ds_sinistros / "ano=2023").glob("*.parquet"))[0])
-    assert df_2023["id_sinistro"][0] == "1002"
+    assert df_2023["codigo_sinistro"][0] == "1002"
 
     # Verify pessoas
     ds_pessoas = lake_dir / "infosiga" / "pessoas"
@@ -128,7 +128,7 @@ def test_zip_com_dois_membros_do_mesmo_dataset_preserva_todas_as_linhas(
     assert not check_dataset(ds)
     df = _rows(ds)
     assert df.height == 4
-    assert sorted(df["id_sinistro"].to_list()) == ["1", "2", "3", "4"]
+    assert sorted(df["codigo_sinistro"].to_list()) == ["1", "2", "3", "4"]
     assert "AUTOMÓVEL" in df["tipo_veiculo"].to_list()
     # NUNCA particionar por ano de fabricacao: todos os carros sao de 2010
     assert not (ds / "ano=2010").exists()
@@ -156,7 +156,7 @@ def test_ano_vem_do_sinistro_e_linha_sem_ano_vai_para_quarentena(
                 "id_sinistro;data_sinistro;ano_fab\n"
                 "1;15/05/2022;1999\n"
                 "2;;1999\n"
-                "3;00/00/0000;1999\n"
+                "3;01/01/1800;1999\n"
                 "4;20/08/2023;2001\n"
             )
         },
@@ -172,7 +172,7 @@ def test_ano_vem_do_sinistro_e_linha_sem_ano_vai_para_quarentena(
     assert parts == ["ano=2022", "ano=2023", "ano=__HIVE_DEFAULT_PARTITION__"]
     assert not (ds / "ano=2015").exists()
     quarentena = _rows(ds / "ano=__HIVE_DEFAULT_PARTITION__")
-    assert sorted(quarentena["id_sinistro"].to_list()) == ["2", "3"]
+    assert sorted(quarentena["codigo_sinistro"].to_list()) == ["2", "3"]
     assert _rows(ds).height == 4
 
 
