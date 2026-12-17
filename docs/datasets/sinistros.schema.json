@@ -1,309 +1,309 @@
 {
   "fonte": "infosiga",
   "dataset": "sinistros",
-  "gerado_em": "2026-11-09T14:05:50+00:00",
+  "gerado_em": "2026-12-17T10:41:00+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_sinistro",
+      "nome": "codigo_sinistro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_registro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "data_sinistro",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "ano_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "mes_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "dia_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "hora_sinistro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ano_mes_sinistro",
+      "nome": "data_competencia",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "dia_da_semana",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "turno",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "logradouro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "numero_logradouro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_via",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_local",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "latitude",
       "tipos": [
-        "large_string"
+        "double"
       ]
     },
     {
       "nome": "longitude",
       "tipos": [
-        "large_string"
+        "double"
       ]
     },
     {
-      "nome": "cod_ibge",
+      "nome": "codigo_municipio_ibge",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "municipio",
+      "nome": "nome_municipio",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "regiao_administrativa",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "administracao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "conservacao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "circunscricao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "tp_sinistro_primario",
+      "nome": "tipo_sinistro_primario",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "qtd_pedestre",
+      "nome": "quantidade_pedestres",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_bicicleta",
+      "nome": "quantidade_bicicletas",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_motocicleta",
+      "nome": "quantidade_motocicletas",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_automovel",
+      "nome": "quantidade_automoveis",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_onibus",
+      "nome": "quantidade_onibus",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_caminhao",
+      "nome": "quantidade_caminhoes",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_veic_outros",
+      "nome": "quantidade_veiculos_outros",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_veic_nao_disponivel",
+      "nome": "quantidade_veiculos_nao_disponivel",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_gravidade_fatal",
+      "nome": "quantidade_pessoas_gravidade_fatal",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_gravidade_grave",
+      "nome": "quantidade_pessoas_gravidade_grave",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_gravidade_leve",
+      "nome": "quantidade_pessoas_gravidade_leve",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_gravidade_ileso",
+      "nome": "quantidade_pessoas_gravidade_ileso",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "qtd_gravidade_nao_disponivel",
+      "nome": "quantidade_pessoas_gravidade_nao_disponivel",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "tp_sinistro_atrop_pedestre",
+      "nome": "possui_atropelamento_pedestre",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_atrop_vitima_fora_veic",
+      "nome": "possui_atropelamento_vitima_fora_veiculo",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_colisao_frontal",
+      "nome": "possui_colisao_frontal",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_colisao_traseira",
+      "nome": "possui_colisao_traseira",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_colisao_lateral",
+      "nome": "possui_colisao_lateral",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_colisao_transversal",
+      "nome": "possui_colisao_transversal",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_colisao_outros",
+      "nome": "possui_colisao_outros",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_choque",
+      "nome": "possui_choque",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_atrop_animal",
+      "nome": "possui_atropelamento_animal",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_capotamento",
+      "nome": "possui_capotamento",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_engavetamento",
+      "nome": "possui_engavetamento",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_tombamento",
+      "nome": "possui_tombamento",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_outros",
+      "nome": "possui_outro_tipo_sinistro",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     },
     {
-      "nome": "tp_sinistro_nao_disponivel",
+      "nome": "possui_tipo_sinistro_nao_disponivel",
       "tipos": [
-        "large_string"
+        "bool"
       ]
     }
   ],

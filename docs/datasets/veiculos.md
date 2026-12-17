@@ -10,13 +10,19 @@ dataset:
   periodicidade: "não informada pela fonte; em 2026-11-09 o painel indicava dados de 2015-01-01 a 2026-09-30 (endpoint minMaxDates) e o dicionário vigente é a versão 1.8 de 15/10/2026"
   cobertura: {inicio: 2014-12, fim: em-curso}
   unidade: um veículo envolvido em um sinistro
-  granularidade: {espacial: estado de São Paulo (sem município na tabela; vem de `sinistros` por `id_sinistro`), temporal: dia}
+  granularidade: {espacial: estado de São Paulo (sem município na tabela; vem de `sinistros` por `codigo_sinistro`), temporal: dia}
   formato_bruto: "CSV dentro do ZIP dados_infosiga.zip, cp1252, separador ponto e vírgula, um arquivo por faixa de anos (veiculos_2015-2021, veiculos_2022-2024 e veiculos_2025-2026)"
-  lake: {estado: convertido, particoes: [ano], chave: [id_veiculo], colunas: 12}
+  lake: {estado: convertido, particoes: [ano], chave: [codigo_sinistro, codigo_veiculo], colunas: 12}
+  unidades_de_medida:
+    ano_fabricacao: ano
+    ano_modelo: ano
+    ano_sinistro: ano
+    mes_sinistro: mês
+    dia_sinistro: dia
   dados_pessoais: nenhum
   eras:
     - {desde: 2019-01, mudanca: "Até 2018 só constam veículos de sinistros fatais; desde 2019-01 também os de sinistros não fatais e notificações (conferido pelo número de linhas por ano)"}
-  revisado_em: 2026-11-09
+  revisado_em: 2026-12-17
   versao_fetcher: 0.2.0
 ---
 
@@ -39,16 +45,16 @@ Uma linha por veículo envolvido em um sinistro de trânsito no estado de São P
 | Periodicidade | não informada pela fonte; em 2026-11-09 o painel indicava dados de 2015-01-01 a 2026-09-30 (endpoint minMaxDates) e o dicionário vigente é a versão 1.8 de 15/10/2026 |
 | Cobertura | 2014-12 a em-curso |
 | Unidade (uma linha) | um veículo envolvido em um sinistro |
-| Granularidade | espacial: estado de São Paulo (sem município na tabela; vem de `sinistros` por `id_sinistro`); temporal: dia |
+| Granularidade | espacial: estado de São Paulo (sem município na tabela; vem de `sinistros` por `codigo_sinistro`); temporal: dia |
 | Formato bruto | CSV dentro do ZIP dados_infosiga.zip, cp1252, separador ponto e vírgula, um arquivo por faixa de anos (veiculos_2015-2021, veiculos_2022-2024 e veiculos_2025-2026) |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `id_veiculo` |
+| Chave | `codigo_sinistro`, `codigo_veiculo` |
 | Colunas | 12 |
-| Unidades de medida | — |
+| Unidades de medida | `ano_fabricacao`: ano; `ano_modelo`: ano; `ano_sinistro`: ano; `mes_sinistro`: mês; `dia_sinistro`: dia |
 | Dados pessoais | nenhum |
 | Eras | 2019-01: Até 2018 só constam veículos de sinistros fatais; desde 2019-01 também os de sinistros não fatais e notificações (conferido pelo número de linhas por ano) |
-| Revisado em | 2026-11-09 |
+| Revisado em | 2026-12-17 |
 | Versão do fetcher | 0.2.0 |
 
 ## Origem e coleta
@@ -65,44 +71,45 @@ Uma linha por veículo envolvido em um sinistro de trânsito no estado de São P
 
 ## Variáveis
 
-As descrições vêm do Dicionário de dados oficial v1.8 (15/10/2026) da tabela `veiculos`. "Fonte do dado" no dicionário: `DETRAN-SP`, `PC, PM e PRF` (siglas do dicionário) ou `IBGE`, por variável. A coluna "Tipo" mostra o tipo que o dicionário declara; no lake todas as colunas são texto.
+Tabela derivada do contrato de colunas do fetcher: a coluna "Na fonte" mostra o cabeçalho do CSV, a "Tipo" o tipo gravado no Parquet e a "Descrição" e "Unidade / códigos" vêm do contrato, que segue o Dicionário de dados oficial v1.8 (15/10/2026) da tabela `veiculos`.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_sinistro` | `id_sinistro` | texto (fonte: int64) | Identificador do sinistro (chave estrangeira para `sinistros`); pode haver mais de um veículo por sinistro | 7 dígitos | todo |
-| `id_veiculo` | `id_veiculo` | texto (fonte: int64) | Identificador do veículo envolvido no sinistro, sequencial | 1 a 9999999 | todo |
-| `marca_modelo` | `marca_modelo` | texto (fonte: string) | Marca e modelo do veículo envolvido; texto livre; pode ser nulo | livre | todo |
-| `ano_fab` | `ano_fab` | texto (fonte: int64) | Ano de fabricação do veículo; pode ser nulo | 1956 até o ano do sinistro | todo |
-| `ano_modelo` | `ano_modelo` | texto (fonte: int64) | Ano do modelo do veículo; pode ser nulo | 1956 até o ano do sinistro mais 1 | todo |
-| `cor_veiculo` | `cor_veiculo` | texto (fonte: string) | Cor do veículo envolvido; texto livre; pode ser nula | livre | todo |
-| `tipo_veiculo` | `tipo_veiculo` | texto (fonte: string) | Tipo de veículo envolvido no sinistro | `AUTOMOVEL`, `BICICLETA`, `CAMINHAO`, `MOTOCICLETA`, `ONIBUS`, `OUTROS`, `NAO DISPONIVEL` | todo |
-| `data_sinistro` | `data_sinistro` | texto (fonte: date) | Data do sinistro, `dd/mm/aaaa` (texto no lake) | a partir de 21/12/2014 | todo |
-| `ano_sinistro` | `ano_sinistro` | texto (fonte: int64) | Ano do sinistro | a partir de 2014 | todo |
-| `mes_sinistro` | `mes_sinistro` | texto (fonte: int64) | Mês do sinistro | 1 a 12 | todo |
-| `dia_sinistro` | `dia_sinistro` | texto (fonte: int64) | Dia do sinistro | 1 a 31 | todo |
-| `ano_mes_sinistro` | `ano_mes_sinistro` | texto (fonte: string) | Agrupamento de ano e mês do sinistro, `aaaa/mm` | a partir de `2014/12` | todo |
-| `ano` | `data_sinistro` (ano) | inteiro | Ano do sinistro, extraído de `data_sinistro` (ou de `ano_sinistro`); é a partição do lake, nunca o ano de fabricação | — | todo |
+| `codigo_sinistro` | `id_sinistro` | texto | Identificador do sinistro (chave estrangeira para sinistros); pode haver mais de um veículo por sinistro. | — | — |
+| `codigo_veiculo` | `id_veiculo` | texto | Identificador do veículo envolvido no sinistro, sequencial gerado pela fonte. | — | — |
+| `marca_modelo` | `marca_modelo` | texto | Marca e modelo do veículo envolvido, texto livre da fonte; pode ser nulo. | — | — |
+| `ano_fabricacao` | `ano_fab` | inteiro | Ano de fabricação do veículo; pode ser nulo (a fonte traz valores a partir de 1917, embora o dicionário indique 1956 como piso). | ano | — |
+| `ano_modelo` | `ano_modelo` | inteiro | Ano do modelo do veículo; pode ser nulo. | ano | — |
+| `cor_veiculo` | `cor_veiculo` | texto | Cor do veículo envolvido, texto livre da fonte; pode ser nula. | — | — |
+| `tipo_veiculo` | `tipo_veiculo` | texto | Tipo de veículo envolvido: AUTOMOVEL, BICICLETA, CAMINHAO, MOTOCICLETA, ONIBUS, OUTROS ou NAO DISPONIVEL. | — | — |
+| `data_sinistro` | `data_sinistro` | data | Data em que ocorreu o sinistro. | — | — |
+| `ano_sinistro` | `ano_sinistro` | inteiro | Ano do sinistro, como a fonte publica (quatro dígitos). | ano | — |
+| `mes_sinistro` | `mes_sinistro` | inteiro | Mês do sinistro (1 a 12). | mês | — |
+| `dia_sinistro` | `dia_sinistro` | inteiro | Dia do sinistro (1 a 31). | dia | — |
+| `data_competencia` | `ano_mes_sinistro` | data | Mês de referência do sinistro (primeiro dia do mês), a partir do agrupamento ano/mês AAAA/MM da fonte. | — | — |
 
 ## No lake
 
 - Dataset `infosiga/veiculos`, particionado por `ano`; um Parquet por arquivo CSV de origem e ano.
-- **Todas as colunas são texto.** O conversor lê tudo como texto (convenção do lake), sem converter datas, inteiros nem coordenadas; os tipos da coluna "Tipo" são os que o dicionário oficial declara para a fonte.
-- Nomes de coluna normalizados (minúsculas, sem acento, `_` no lugar de símbolos); na amostra conferida eles coincidem com as variáveis do dicionário oficial.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/veiculos.columns.toml`), que também guarda o nome de cada coluna na fonte. Uma coluna nova na fonte faz a conversão falhar até o contrato declará-la.
+- Tipos: `data_sinistro` e `data_competencia` são `date` (o contrato lê `dd/mm/aaaa` e `aaaa/mm` e grava o primeiro dia do mês); `ano_fabricacao`, `ano_modelo`, `ano_sinistro`, `mes_sinistro` e `dia_sinistro` são `int32`; códigos, nomes e textos são `string`, com zeros à esquerda preservados.
+- Chave: `codigo_sinistro` + `codigo_veiculo`; `codigo_sinistro` liga a `sinistros`.
+- Nulos: o texto vazio vira nulo em toda coluna; `marca_modelo`, `cor_veiculo`, `ano_fabricacao` e `ano_modelo` podem ser nulos. Um valor que não converte para o tipo declarado derruba a conversão do arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e a contagem entra no rodapé do Parquet (`quantilica.cast_nulls`).
 - Codificação cp1252; os poucos bytes que o cp1252 deixa indefinidos viram o caractere de controle de mesmo código, sem perda e sem U+FFFD.
-- `ano` é o ano do sinistro, lido de `data_sinistro` (ou, se faltar, de `ano_sinistro`), por linha; nunca de `ano_fab`. Linha sem ano válido (fora de 1900 a 2100) iria para a partição de quarentena `ano=__HIVE_DEFAULT_PARTITION__`; na conversão conferida nenhuma linha foi para lá.
+- `ano` é o ano do sinistro, lido de `data_sinistro` (ou, se faltar, de `ano_sinistro`), por linha; nunca de `ano_fabricacao`. Linha sem ano válido (fora de 1900 a 2100) vai para a partição de quarentena `ano=__HIVE_DEFAULT_PARTITION__`; na conversão conferida nenhuma linha foi para lá.
 - Como os arquivos de origem são divididos por faixa de anos e `ano` vem da data, a partição `ano=2014` traz as linhas de 21 a 31/12/2014 do primeiro arquivo.
 
 ## Cuidados de uso
 
-- **Todas as colunas chegam como texto.** Converta datas (`dd/mm/aaaa`), inteiros e coordenadas antes de calcular. As coordenadas usam vírgula decimal (`-24,013509599`); troque por ponto antes de converter.
+- **Tipos.** O Parquet é tipado (veja a tabela Variáveis): datas são `date`, anos e dias são `int32` e os códigos continuam texto. O texto vazio vira nulo, e um valor fora do tipo declarado derruba a conversão do arquivo; só uma fração mínima (0,1%) vira nulo, com a contagem no rodapé (`quantilica.cast_nulls`).
 - **Valores `NAO DISPONIVEL` e nulos são coisas diferentes** no dicionário: o primeiro é um código de classe da fonte, o segundo é campo sem valor. Trate os dois antes de somar ou agrupar.
 - **Dados recentes são atualizáveis.** O dicionário diz que a gravidade da lesão e a contagem de vítimas fatais são atualizadas quando novos boletins de ocorrência chegam, e o óbito vale até 30 dias após o sinistro; os últimos meses mudam entre uma coleta e a seguinte.
 - **Cobertura temporal.** Os arquivos trazem sinistros de 2014-12-21 a 2026-09-30 (conferido em 2026-11-09, no ZIP coletado); o painel anuncia o período de 2015-01-01 a 2026-09-30.
 - **2015 a 2018 só têm sinistros fatais.** A partir de 2019-01 os arquivos incluem sinistros não fatais e notificações; séries por ano que cruzam 2018/2019 mudam de composição, não de tamanho real do fenômeno (conferido pela contagem por `tipo_registro` e ano, versão do fetcher 0.2.0).
-- **Sem município nesta tabela.** Para localizar o veículo, junte com `sinistros` por `id_sinistro` (todo `id_sinistro` desta tabela consta em `sinistros`; conferido).
-- **Identificadores.** `id_veiculo` é único em todo o ZIP coletado (1.704.283 linhas e valores distintos), embora o dicionário diga que o identificador é sequencial por veículo no sinistro; não confie nisso em outras coletas sem checar.
-- **Anos de fabricação e modelo.** `ano_fab` é nulo em 318.944 linhas e `ano_modelo` em 324.792; na conversão, `ano_fab` vai de 1917 a 2025 e o dicionário diz 1956 como piso do intervalo permitido. `marca_modelo` é nulo em 134.694 linhas e `cor_veiculo` em 290.628.
-- **`NAO DISPONIVEL`.** `tipo_veiculo` tem 182.607 linhas `NAO DISPONIVEL`; as colunas `qtd_*` de `sinistros` e esta tabela podem não coincidir por esse motivo (não conferido linha a linha).
+- **Sem município nesta tabela.** Para localizar o veículo, junte com `sinistros` por `codigo_sinistro` (todo `codigo_sinistro` desta tabela consta em `sinistros`; conferido).
+- **Identificadores.** `codigo_veiculo` é único em todo o ZIP coletado (1.704.283 linhas e valores distintos), embora o dicionário diga que o identificador é sequencial por veículo no sinistro; não confie nisso em outras coletas sem checar. A chave é `codigo_sinistro` + `codigo_veiculo`.
+- **Anos de fabricação e modelo.** `ano_fabricacao` é nulo em 318.944 linhas e `ano_modelo` em 324.792; na conversão, `ano_fabricacao` vai de 1917 a 2025 e o dicionário diz 1956 como piso do intervalo permitido. `marca_modelo` é nulo em 134.694 linhas e `cor_veiculo` em 290.628.
+- **`NAO DISPONIVEL`.** `tipo_veiculo` tem 182.607 linhas `NAO DISPONIVEL`; as colunas `quantidade_*` de `sinistros` e esta tabela podem não coincidir por esse motivo (não conferido linha a linha).
 
 ## Exemplos
 
@@ -113,11 +120,9 @@ import polars as pl
 
 v = pl.scan_parquet("lake/infosiga/veiculos/**/*.parquet", hive_partitioning=True)
 idade_frota = (
-    v.filter((pl.col("ano") == 2024) & pl.col("ano_fab").is_not_null())
+    v.filter((pl.col("ano") == 2024) & (pl.col("ano_fabricacao").is_not_null()))
     .with_columns(
-        (
-            pl.col("ano_sinistro").cast(pl.Int64) - pl.col("ano_fab").cast(pl.Int64)
-        ).alias("idade_veiculo")
+        (pl.col("ano_sinistro") - pl.col("ano_fabricacao")).alias("idade_veiculo")
     )
     .filter(pl.col("idade_veiculo") >= 0)
     .group_by("tipo_veiculo")

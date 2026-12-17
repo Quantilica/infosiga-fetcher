@@ -17,7 +17,7 @@ O `infosiga-fetcher` coleta os dados abertos do Infosiga.SP, sistema do Departam
 
 ## Como os datasets se relacionam
 
-- `sinistros` é a tabela principal; `pessoas` e `veiculos` ligam a ela por `id_sinistro`, e `pessoas` liga a `veiculos` por `id_veiculo` (nulo para pessoas sem veículo, como pedestres).
+- `sinistros` é a tabela principal; `pessoas` e `veiculos` ligam a ela por `codigo_sinistro`, e `pessoas` liga a `veiculos` por `codigo_veiculo` (nulo para pessoas sem veículo, como pedestres).
 - Nem todo sinistro tem pessoas ou veículos registrados nas outras tabelas: na conversão conferida, 981.184 dos 1.450.961 sinistros têm pessoas e 969.834 têm veículos.
 
 ## Quebras que valem para mais de um conjunto
@@ -26,4 +26,4 @@ O `infosiga-fetcher` coleta os dados abertos do Infosiga.SP, sistema do Departam
 |---|---|---|
 | 2019-01 | Os arquivos passam a incluir sinistros não fatais e notificações; de 2015 a 2018 só há sinistros fatais | `sinistros`, `pessoas`, `veiculos` |
 
-Todas as colunas chegam ao lake como texto (datas `dd/mm/aaaa`, coordenadas com vírgula decimal).
+As colunas chegam ao lake tipadas, com nomes descritivos em português: datas como `date`, contagens como `int32`, coordenadas como `float64` e indicadores `S`/`N` como lógicos; códigos e textos seguem `string`, preservando zeros à esquerda. O dicionário de cada coluna (nome na fonte, tipo, descrição e unidade) está na tabela Variáveis de cada página e deriva do contrato de colunas do fetcher.

@@ -1,195 +1,195 @@
 {
   "fonte": "infosiga",
   "dataset": "pessoas",
-  "gerado_em": "2026-11-09T14:05:50+00:00",
+  "gerado_em": "2026-12-17T10:41:00+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_sinistro",
+      "nome": "codigo_sinistro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_pessoa",
+      "nome": "codigo_pessoa",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_veiculo",
+      "nome": "codigo_veiculo",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "cod_ibge",
+      "nome": "codigo_municipio_ibge",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "municipio",
+      "nome": "nome_municipio",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "regiao_administrativa",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_via",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_veiculo_vitima",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_de_vitima",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "modo_transporte_vitima",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "sexo",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "idade",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "gravidade_lesao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "faixa_etaria_demografica",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "faixa_etaria_legal",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "profissao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "grau_de_instrucao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "nacionalidade",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "data_sinistro",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "ano_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "mes_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "dia_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "ano_mes_sinistro",
+      "nome": "data_competencia",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "data_obito",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "ano_obito",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "mes_obito",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "dia_obito",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "ano_mes_obito",
+      "nome": "data_competencia_obito",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "local_obito",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "local_via",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tempo_sinistro_obito",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     }
   ],

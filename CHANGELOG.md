@@ -9,7 +9,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
-- Teste da política de frescor declarada e do carimbo do nome do bruto.
+- **Contrato de colunas por dataset** (`src/infosiga_fetcher/contratos/<dataset_id>.columns.toml`, empacotado com o fetcher e lido por `infosiga_fetcher.lake.contrato()`): nomes descritivos, nome na fonte, tipo, formato, sentinelas, descrição e unidade de cada coluna dos três datasets (`sinistros`, `pessoas` e `veiculos`). A tabela Variáveis das páginas em `docs/datasets/` passa a derivar dele.
+- Testes do lake tipado (contratos empacotados, conversão por dataset, sentinelas, indicadores, falhas de cast e reconversão) e da política de frescor declarada e do carimbo do nome do bruto.
+
+### Alterado
+
+- **BREAKING (para quem lê o lake): o Parquet passa a ser tipado e os nomes das colunas mudam** (`contract_version` 2, `quantilica.schema_version` 2). Datas viram `date` (inclusive os agrupamentos ano/mês, como primeiro dia do mês), anos, meses, dias, idade e contagens viram `int32`, coordenadas viram `float64` e os indicadores `S`/`N` viram lógicos; códigos e identificadores continuam texto, com zeros à esquerda. Exemplos de nomes: `id_sinistro` → `codigo_sinistro`, `id_pessoa` → `codigo_pessoa`, `cod_ibge` → `codigo_municipio_ibge`, `municipio` → `nome_municipio`, `ano_mes_sinistro` → `data_competencia`, `ano_mes_obito` → `data_competencia_obito`, `ano_fab` → `ano_fabricacao`, `tp_sinistro_primario` → `tipo_sinistro_primario`, `qtd_*` → `quantidade_*` e `tp_sinistro_*` → `possui_*`. Um lake gerado por versões anteriores precisa ser reconstruído (`convert --force` não basta: misturaria colunas antigas e novas).
+- Uma coluna do CSV que o contrato não declara faz a conversão do arquivo falhar, com o nome da coluna na mensagem; antes ela era gravada como texto.
+- O extra `analysis` passa a depender de um `quantilica-analytics` (e de um `quantilica-core`) com contrato de colunas tipado (`DataContract.from_toml`, `SCHEMA_VERSION`); os pisos de versão são fixados na release.
+- A mensagem de erro de conversão de um arquivo passa a ter todas as linhas do erro do motor (antes, só a primeira), para que a coluna que falhou apareça.
+- O pulo de bruto já convertido passa a conferir a versão do contrato no rodapé do lake: um contrato editado reconverte o arquivo.
 
 ## [0.5.0] - 2026-12-06
 

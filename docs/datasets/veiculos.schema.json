@@ -1,81 +1,81 @@
 {
   "fonte": "infosiga",
   "dataset": "veiculos",
-  "gerado_em": "2026-11-09T14:05:50+00:00",
+  "gerado_em": "2026-12-17T10:41:00+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_sinistro",
+      "nome": "codigo_sinistro",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_veiculo",
+      "nome": "codigo_veiculo",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "marca_modelo",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ano_fab",
+      "nome": "ano_fabricacao",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "ano_modelo",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "cor_veiculo",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "tipo_veiculo",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
       "nome": "data_sinistro",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
       "nome": "ano_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "mes_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
       "nome": "dia_sinistro",
       "tipos": [
-        "large_string"
+        "int32"
       ]
     },
     {
-      "nome": "ano_mes_sinistro",
+      "nome": "data_competencia",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     }
   ],
