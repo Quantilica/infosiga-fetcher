@@ -14,6 +14,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- `storage`: o token de partição trimestral deixa de usar zero à esquerda (`AAAA-T1` em vez de `AAAA-T01`), alinhando `DataRepository.path_for_entry` à convenção de nomes do projeto (nenhum arquivo coletado usava partição trimestral).
+
 - **BREAKING (para quem lê o lake): o Parquet passa a ser tipado e os nomes das colunas mudam** (`contract_version` 2, `quantilica.schema_version` 2). Datas viram `date` (inclusive os agrupamentos ano/mês, como primeiro dia do mês), a hora do dia do sinistro (`hora_sinistro`, `HH:MM` na fonte) vira `time` (`time64[us]`, com precisão de minuto), anos, meses, dias, idade e contagens viram `int32`, coordenadas viram `float64` e os indicadores `S`/`N` viram lógicos; códigos e identificadores continuam texto, com zeros à esquerda. Exemplos de nomes: `id_sinistro` → `codigo_sinistro`, `id_pessoa` → `codigo_pessoa`, `cod_ibge` → `codigo_municipio_ibge`, `municipio` → `nome_municipio`, `ano_mes_sinistro` → `data_competencia`, `ano_mes_obito` → `data_competencia_obito`, `ano_fab` → `ano_fabricacao`, `tp_sinistro_primario` → `tipo_sinistro_primario`, `qtd_*` → `quantidade_*` e `tp_sinistro_*` → `possui_*`. Um lake gerado por versões anteriores precisa ser reconstruído (`convert --force` não basta: misturaria colunas antigas e novas).
 - Uma coluna do CSV que o contrato não declara faz a conversão do arquivo falhar, com o nome da coluna na mensagem; antes ela era gravada como texto.
 - O extra `analysis` passa a depender de um `quantilica-analytics` (e de um `quantilica-core`) com contrato de colunas tipado (`DataContract.from_toml`, `SCHEMA_VERSION`); os pisos de versão são fixados na release.
