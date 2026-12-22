@@ -828,7 +828,8 @@ def test_legacy_veiculos_without_sinistro_date_uses_periodo_arquivo(
     [parquet] = _parquets(lake, "veiculos")
     schema = pq.read_schema(parquet)
     assert schema.names == [
-        *[f.name for f in contrato("veiculos").fields],
+        "codigo_sinistro",
+        "codigo_veiculo",
         "periodo_arquivo",
     ]
     assert str(schema.field("periodo_arquivo").type) == "string"
