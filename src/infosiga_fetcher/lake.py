@@ -122,7 +122,11 @@ def _c1_passthrough(exc: UnicodeError) -> tuple[str, int]:
     sem U+FFFD. Qualquer outro erro continua sendo erro."""
     if not isinstance(exc, UnicodeDecodeError):
         raise exc
-    if exc.encoding.lower().replace("-", "").replace("_", "") != "cp1252":
+    # O decodificador cp1252 do Python reporta o erro com encoding "charmap".
+    if exc.encoding.lower().replace("-", "").replace("_", "") not in (
+        "cp1252",
+        "charmap",
+    ):
         raise exc
     return "".join(chr(b) for b in exc.object[exc.start : exc.end]), exc.end
 

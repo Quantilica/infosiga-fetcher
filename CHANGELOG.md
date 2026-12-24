@@ -7,6 +7,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Corrigido
+
+- `lake`: o tratador de bytes que o cp1252 deixa indefinidos (0x81, 0x8D, 0x8F, 0x90, 0x9D) nunca valia, porque o CPython reporta esse erro como `charmap`; um CSV com um desses bytes virava erro de conversão em vez de passar o byte como o caractere C1 de mesmo código.
+
 ## [0.6.0] - 2026-12-22
 
 ### Adicionado

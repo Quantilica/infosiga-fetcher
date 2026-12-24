@@ -282,3 +282,41 @@ def test_sem_filtro_dataset_sem_membro_no_zip_e_erro_mas_converte_os_demais(
     # Com filtro explícito, quem pediu só o que existe não recebe erro.
     res = converter.convert(tmp_path / "raw", lake_dir, datasets=["sinistros"])
     assert not res.errors
+
+
+def _veiculos_com_tipo(tipo: bytes) -> bytes:
+    return b"id_sinistro;id_veiculo;tipo_veiculo;ano_fab\n1;1;" + tipo + b";2010\n"
+
+
+def test_byte_indefinido_no_cp1252_passa_como_controle_c1(tmp_path: Path) -> None:
+    """0x81, 0x8D, 0x8F, 0x90 e 0x9D nao existem no cp1252: viram o C1 de mesmo codigo
+    pelo caminho real de leitura (a conversao), sem erro e sem U+FFFD."""
+    for byte in (0x81, 0x8D, 0x8F, 0x90, 0x9D):
+        raw_dir = tmp_path / f"raw{byte:x}" / "dados"
+        raw_dir.mkdir(parents=True)
+        with zipfile.ZipFile(raw_dir / "dados_infosiga@20261103.zip", "w") as zf:
+            zf.writestr(
+                "veiculos_2022-2024.csv", _veiculos_com_tipo(b"A\x80" + bytes([byte]))
+            )
+        lake_dir = tmp_path / f"lake{byte:x}"
+        lake_dir.mkdir()
+
+        res = converter.convert(raw_dir.parent, lake_dir, datasets=["veiculos"])
+        assert not res.errors, (hex(byte), res.errors)
+        assert res.converted == 1
+        df = _rows(lake_dir / "infosiga" / "veiculos")
+        assert df["tipo_veiculo"].to_list() == ["A€" + chr(byte)]
+
+
+def test_byte_definido_no_cp1252_continua_igual(tmp_path: Path) -> None:
+    raw_dir = tmp_path / "raw" / "dados"
+    raw_dir.mkdir(parents=True)
+    with zipfile.ZipFile(raw_dir / "dados_infosiga@20261103.zip", "w") as zf:
+        zf.writestr("veiculos_2022-2024.csv", _veiculos_com_tipo(b"AUTOM\xd3VEL \x80"))
+    lake_dir = tmp_path / "lake"
+    lake_dir.mkdir()
+
+    res = converter.convert(raw_dir.parent, lake_dir, datasets=["veiculos"])
+    assert not res.errors, res.errors
+    df = _rows(lake_dir / "infosiga" / "veiculos")
+    assert df["tipo_veiculo"].to_list() == ["AUTOMÓVEL €"]
