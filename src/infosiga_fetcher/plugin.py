@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from quantilica.cli.sdk import FetcherApp, make_resolve_groups
+from quantilica.core.lazy_convert import lazy_lake_convert
 from quantilica.core.registry import FetcherInfo
 from quantilica.core.sync import FreshnessPolicy
 
@@ -59,23 +60,11 @@ fetcher = InfosigaFetcherApp(
 )
 
 
-def convert(
-    input_dir: Path,
-    lake_dir: Path,
-    *,
-    dataset: list[str] | None = None,
-    force: bool = False,
-) -> Any:
-    """Converte arquivos brutos de infosiga para o lake Hive (Parquet)."""
-    try:
-        from infosiga_fetcher import lake
-    except ImportError as exc:
-        raise ImportError(
-            "Conversão para o lake requer o extra 'analysis'. "
-            "Instale com: quantilica install infosiga --extra analysis"
-        ) from exc
-    return lake.converter.convert(input_dir, lake_dir, datasets=dataset, force=force)
-
+convert = lazy_lake_convert(
+    "infosiga_fetcher",
+    install_name="infosiga",
+    doc="Converte arquivos brutos de infosiga para o lake Hive (Parquet).",
+)
 
 fetcher.command_convert(convert)
 fetcher.command_pipeline(convert)

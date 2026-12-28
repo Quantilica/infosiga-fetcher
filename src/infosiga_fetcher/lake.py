@@ -12,12 +12,12 @@ import zipfile
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from functools import cache
-from importlib import resources
 from pathlib import Path
 
 try:
     import polars as pl
     from quantilica.analytics.lake import ConvertResult, LakeWriter, output_id
+    from quantilica.analytics.lake_comum import load_packaged_contract, one_line
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
         SCHEMA_VERSION,
@@ -40,27 +40,17 @@ SOURCE_ID = "infosiga"
 DATASETS = ["sinistros", "pessoas", "veiculos"]
 
 CONTRACTS_PACKAGE = "infosiga_fetcher"
-CONTRACTS_DIR = "contratos"
-CONTRACT_SUFFIX = ".columns.toml"
+# Corte, em caracteres, da mensagem de erro de um arquivo no relatório da conversão.
+ERROR_LIMIT = 600
 
 
-@cache
 def contrato(dataset_id: str) -> DataContract:
     """Contrato de colunas empacotado do dataset (cacheado).
 
     O contrato fica em ``contratos/<dataset_id>.columns.toml`` dentro do pacote,
     lido por :mod:`importlib.resources`, e vale também num wheel.
     """
-    resource = (
-        resources.files(CONTRACTS_PACKAGE)
-        / CONTRACTS_DIR
-        / f"{dataset_id}{CONTRACT_SUFFIX}"
-    )
-    if not resource.is_file():
-        raise FileNotFoundError(
-            f"sem contrato de colunas empacotado para {dataset_id!r}"
-        )
-    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
+    return load_packaged_contract(CONTRACTS_PACKAGE, dataset_id)
 
 
 @cache
@@ -81,17 +71,6 @@ def _contrato_com_periodo(table_type: str) -> DataContract:
         + 'descricao = "Faixa de anos do nome do arquivo bruto, para tabelas '
         + 'sem data do sinistro."\n'
     )
-
-
-def _one_line(exc: BaseException, limit: int = 600) -> str:
-    """Mensagem de erro numa linha só, preservando a coluna que falhou.
-
-    A mensagem de cast do motor lista as colunas nas linhas seguintes à primeira;
-    ficar só com a primeira esconderia qual coluna quebrou.
-    """
-    parts = [line.strip() for line in str(exc).splitlines() if line.strip()]
-    text = " ".join(parts) if parts else repr(exc)
-    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def _norm_col(col_name: str) -> str:
@@ -397,7 +376,7 @@ class InfosigaLakeConverter:
                     falhou = True
                     res.errors.append(
                         f"Erro ao converter INFOSIGA {label} em {raw_file.name}: "
-                        f"{_one_line(exc)}"
+                        f"{one_line(exc, ERROR_LIMIT)}"
                     )
                     continue
                 planejados.append(name)
@@ -434,7 +413,7 @@ class InfosigaLakeConverter:
             except Exception as exc:
                 res.errors.append(
                     f"Erro ao converter INFOSIGA {label} em {raw_file.name}: "
-                    f"{_one_line(exc)}"
+                    f"{one_line(exc, ERROR_LIMIT)}"
                 )
 
     @staticmethod
