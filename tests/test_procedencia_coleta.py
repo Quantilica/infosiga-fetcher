@@ -12,7 +12,6 @@ from quantilica.cli.sdk import FetcherApp
 from quantilica.core.http import HttpClient
 
 from infosiga_fetcher.catalog import list_datasets
-from infosiga_fetcher.client import InfosigaClient
 from infosiga_fetcher.plugin import fetcher
 
 _NOVO = hasattr(FetcherApp, "default_modified_source") and (
@@ -60,14 +59,4 @@ def test_sync_registra_coleta_no_sidecar(tmp_path) -> None:
     meta = _meta(out)
     assert meta is not None
     assert meta.last_modified is None
-    assert meta.modified_source == "coleta"
-
-
-@pytestmark_novo
-@pytest.mark.parametrize("metodo", ["download_dados", "download_dicionario"])
-def test_client_registra_coleta(tmp_path, metodo) -> None:
-    client = InfosigaClient(client=_client())
-    out = getattr(client, metodo)(tmp_path / "x.zip")
-    meta = _meta(out)
-    assert meta is not None
     assert meta.modified_source == "coleta"

@@ -11,6 +11,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - `lake`: o tratador de bytes que o cp1252 deixa indefinidos (0x81, 0x8D, 0x8F, 0x90, 0x9D) nunca valia, porque o CPython reporta esse erro como `charmap`; um CSV com um desses bytes virava erro de conversão em vez de passar o byte como o caractere C1 de mesmo código.
 
+### Removido
+
+- `infosiga_fetcher.client` (`InfosigaClient`, com `download_dados` e `download_dicionario`): nenhum código o usava; o `sync` e o `download` baixam pelo `HttpClient` do `quantilica-core` via `FetcherApp`. Para baixar os ZIPs direto da fonte, use `quantilica infosiga sync` ou o `HttpClient` do `quantilica-core` com as URLs de `infosiga_fetcher.constants`.
+
 ## [0.6.0] - 2026-12-22
 
 ### Adicionado
