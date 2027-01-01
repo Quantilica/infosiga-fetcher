@@ -98,11 +98,9 @@ def leituras(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[str]:
     monkeypatch.setattr(Path, "open", path_open_espiado)
     monkeypatch.setattr(zipfile, "ZipFile", espia("zipfile", zipfile.ZipFile))
     monkeypatch.setattr(
-        lake_mod, "_member_as_utf8", espia("utf8", lake_mod._member_as_utf8)
+        lake_mod, "membro_em_utf8", espia("utf8", lake_mod.membro_em_utf8)
     )
-    monkeypatch.setattr(
-        lake_mod, "_csv_member_names", espia("nomes", lake_mod._csv_member_names)
-    )
+    monkeypatch.setattr(lake_mod, "membros_csv", espia("nomes", lake_mod.membros_csv))
     monkeypatch.setattr(pl, "scan_csv", espia("scan_csv", pl.scan_csv))
     monkeypatch.setattr(
         manifests_mod, "sha256_file", espia("hash", manifests_mod.sha256_file)
