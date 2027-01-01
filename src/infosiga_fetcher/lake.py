@@ -2,22 +2,23 @@
 
 from __future__ import annotations
 
-import codecs
 import logging
-import os
 import re
-import tempfile
-import unicodedata
 import zipfile
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
 
 try:
     import polars as pl
     from quantilica.analytics.lake import ConvertResult, LakeWriter, output_id
-    from quantilica.analytics.lake_comum import load_packaged_contract, one_line
+    from quantilica.analytics.lake_comum import (
+        load_packaged_contract,
+        membro_em_utf8,
+        membros_csv,
+        nome_simples,
+        one_line,
+    )
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
         SCHEMA_VERSION,
@@ -73,17 +74,10 @@ def _contrato_com_periodo(table_type: str) -> DataContract:
     )
 
 
-def _norm_col(col_name: str) -> str:
-    s = unicodedata.normalize("NFKD", col_name)
-    s = s.encode("ascii", "ignore").decode("ascii")
-    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
-
-
 logger = logging.getLogger(__name__)
 
 # Todos os CSVs do INFOSIGA vem em cp1252 (Windows-1252), separados por ";".
 ENCODING = "cp1252"
-_CHUNK = 1 << 20
 # Faixa de anos do nome do arquivo: ``veiculos_2015-2021.csv``.
 _PERIODO = re.compile(r"(?<!\d)((?:19|20)\d{2})-((?:19|20)\d{2})(?!\d)")
 # Colunas com a data/ano do sinistro, na ordem de preferencia. O ano de partição
@@ -93,70 +87,6 @@ _ANO_MIN, _ANO_MAX = 1900, 2100
 # Grupo do catalogo sem dados para o lake (dicionario de dados em PDF): o build de
 # um dataset nao abre o ZIP dele so para descobrir que nao tem CSV.
 _GRUPOS_SEM_DADOS = frozenset({"dicionario"})
-
-
-def _c1_passthrough(exc: UnicodeError) -> tuple[str, int]:
-    """Bytes que o cp1252 deixa indefinidos (0x81, 0x8D, 0x8F, 0x90, 0x9D) viram o
-    caractere de controle C1 de mesmo codigo (o mapeamento do latin-1): sem perda e
-    sem U+FFFD. Qualquer outro erro continua sendo erro."""
-    if not isinstance(exc, UnicodeDecodeError):
-        raise exc
-    # O decodificador cp1252 do Python reporta o erro com encoding "charmap".
-    if exc.encoding.lower().replace("-", "").replace("_", "") not in (
-        "cp1252",
-        "charmap",
-    ):
-        raise exc
-    return "".join(chr(b) for b in exc.object[exc.start : exc.end]), exc.end
-
-
-codecs.register_error("quantilica_c1", _c1_passthrough)
-
-
-def _transcode_to_utf8(source, dest: Path) -> None:
-    """Copia ``source`` (binario, cp1252) para ``dest`` em UTF-8, em blocos.
-
-    Estrito: byte invalido levanta ``UnicodeDecodeError`` (o membro vira erro
-    contado) em vez de ser trocado por U+FFFD. Memoria constante.
-    """
-    decoder = codecs.getincrementaldecoder(ENCODING)(errors="quantilica_c1")
-    with open(dest, "w", encoding="utf-8", newline="") as out:
-        while chunk := source.read(_CHUNK):
-            out.write(decoder.decode(chunk))
-        out.write(decoder.decode(b"", final=True))
-
-
-def _csv_member_names(path: Path) -> list[str] | None:
-    """Nomes dos CSVs do ZIP; ``None`` quando ``path`` nao e um ZIP."""
-    with open(path, "rb") as f:
-        if not f.read(4).startswith(b"PK"):
-            return None
-    with zipfile.ZipFile(path) as zf:
-        return [
-            i.filename
-            for i in zf.infolist()
-            if not i.is_dir() and i.filename.lower().endswith(".csv")
-        ]
-
-
-@contextmanager
-def _member_as_utf8(path: Path, name: str | None) -> Iterator[Path]:
-    """CSV de um membro (ou do proprio arquivo) em UTF-8 num diretorio temporario.
-
-    Streaming: o membro nunca e lido inteiro na memoria. ``QUANTILICA_LAKE_SCRATCH``
-    move o temporario para outro disco, como no LakeWriter.
-    """
-    with tempfile.TemporaryDirectory(
-        dir=os.environ.get("QUANTILICA_LAKE_SCRATCH") or None
-    ) as tmp:
-        dest = Path(tmp) / "membro.csv"
-        if name is None:
-            with open(path, "rb") as fh:
-                _transcode_to_utf8(fh, dest)
-        else:
-            with zipfile.ZipFile(path) as zf, zf.open(name) as fh:
-                _transcode_to_utf8(fh, dest)
-        yield dest
 
 
 def _periodo(member_name: str) -> tuple[int, int] | None:
@@ -292,7 +222,7 @@ class InfosigaLakeConverter:
                 continue
 
             try:
-                names = _csv_member_names(raw_file)
+                names = membros_csv(raw_file)
             except (OSError, zipfile.BadZipFile) as exc:
                 res.errors.append(f"INFOSIGA {raw_file.name}: ZIP ilegivel: {exc}")
                 continue
@@ -370,7 +300,7 @@ class InfosigaLakeConverter:
                 label = name or raw_file.name
                 key = composite_file_key(raw_file, name).lower()
                 try:
-                    with _member_as_utf8(raw_file, name) as csv_path:
+                    with membro_em_utf8(raw_file, name, ENCODING) as csv_path:
                         plano = _planejar(csv_path, label, table_type)
                 except Exception as exc:
                     falhou = True
@@ -391,7 +321,7 @@ class InfosigaLakeConverter:
             # seguintes (mesmo sha256) por ja convertidos.
             key = composite_file_key(raw_file, name).lower()
             try:
-                with _member_as_utf8(raw_file, name) as csv_path:
+                with membro_em_utf8(raw_file, name, ENCODING) as csv_path:
                     plano = _planejar(csv_path, label, table_type)
                     if plano is None:
                         continue
@@ -474,8 +404,8 @@ def _planejar(
     # linhas a inferencia viu e ids/codigos nao perdem zeros a esquerda.
     lf = pl.scan_csv(csv_path, separator=";", infer_schema=False, encoding="utf8")
     columns = lf.collect_schema().names()
-    lf = lf.rename({c: _norm_col(c) for c in columns})
-    names = [_norm_col(c) for c in columns]
+    lf = lf.rename({c: nome_simples(c) for c in columns})
+    names = [nome_simples(c) for c in columns]
     if lf.head(1).collect().height == 0:
         return None
 

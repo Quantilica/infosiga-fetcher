@@ -34,7 +34,8 @@ dependencies = [
 analysis = [
     "polars>=1.0.0",
     # 0.25.0: quantilica.analytics.lake_comum (load_packaged_contract, one_line).
-    "quantilica-analytics>=0.25.0",
+    # 0.32.0: quantilica.analytics.lake_comum (membros_csv, membro_em_utf8, nome_simples).
+    "quantilica-analytics>=0.32.0",
 ]
 
 [project.urls]
